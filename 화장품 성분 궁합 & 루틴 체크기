@@ -1,0 +1,716 @@
+    <!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>성분 궁합 체크기 · 화장품과학 노트</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #191917;
+      --muted: #66635b;
+      --line: #e2ddd2;
+      --accent: #1f3a34;
+      --accent-soft: #e7f0ed;
+      --warn: #a6342c;
+      --warn-bg: #fbeceb;
+      --caution: #8f5d14;
+      --caution-bg: #fcf4e3;
+      --good: #1f5c47;
+      --good-bg: #e7f4ef;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 20px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 12px 0 18px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .count {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fbfaf7;
+      border-radius: 10px;
+      padding: 10px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+      color: var(--ink);
+    }
+
+    .chip:active { transform: scale(0.98); }
+
+    .chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .chip-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .chip-tag {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chip.selected .chip-tag { color: rgba(255, 255, 255, 0.78); }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      gap: 10px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .reset-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 22px 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .verdict {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .verdict.warn { background: var(--warn-bg); color: var(--warn); }
+    .verdict.caution { background: var(--caution-bg); color: var(--caution); }
+    .verdict.good { background: var(--good-bg); color: var(--good); }
+
+    .verdict-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+
+    .verdict-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .rule-item {
+      border-left: 3px solid var(--line);
+      padding: 8px 0 8px 11px;
+      margin-bottom: 10px;
+    }
+
+    .rule-item.warn { border-color: var(--warn); }
+    .rule-item.caution { border-color: var(--caution); }
+    .rule-item.synergy { border-color: var(--good); }
+
+    .rule-head {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .rule-body {
+      font-size: 12.5px;
+      color: #3a3833;
+      margin-bottom: 4px;
+    }
+
+    .rule-action {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .routine-box {
+      background: #f9f7f2;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .routine-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .routine-row {
+      display: flex;
+      gap: 10px;
+      font-size: 12.5px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .routine-row:last-child { border-bottom: none; }
+
+    .slot-badge {
+      flex: 0 0 68px;
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 11.5px;
+    }
+
+    .share-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .share-btn:active { opacity: 0.9; }
+
+    .toast {
+      text-align: center;
+      font-size: 12px;
+      color: var(--good);
+      font-weight: 700;
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .notice {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      padding: 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Cosmetic Formulation Check · 0-Server</div>
+      <h1>화장품 성분 궁합 체크기</h1>
+      <p class="subtitle">지금 쓰는 핵심 성분 2~5개를 고르면 자극·pH 충돌과 아침/저녁 분리 루틴을 즉시 계산합니다.</p>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">성분 선택 (최대 5개)</span>
+        <span class="count" id="countText">0 / 5 선택</span>
+      </div>
+      <div class="grid" id="chipGrid"></div>
+
+      <div class="options">
+        <label class="toggle-label">
+          <input type="checkbox" id="sensitiveToggle" />
+          민감성 · 장벽 약함 기준 적용
+        </label>
+        <button class="reset-btn" id="resetBtn" type="button">초기화</button>
+      </div>
+    </section>
+
+    <section class="panel" id="resultPanel">
+      <div class="empty">성분을 2개 이상 선택하면 궁합과 분리 순서가 바로 표시됩니다.</div>
+    </section>
+
+    <footer class="notice">
+      모든 계산은 현재 브라우저 안에서만 처리되며, 선택한 정보는 외부 서버로 전송되거나 저장되지 않습니다.<br />
+      본 페이지는 화장품 원료·제형 특성 기반의 참고용 정보 제공 서비스이며, 피부과적 진단이나 의학적 처방을 대체하지 않습니다. 고함량 제품 사용 전에는 팔 안쪽 패치 테스트를 권장합니다.
+    </footer>
+  </main>
+
+  <script>
+    const INGREDIENTS = [
+      { id: "retinol", name: "레티놀 / 레티날", tag: "턴오버 · 탄력", order: 4 },
+      { id: "vitc", name: "비타민C (순수)", tag: "L-아스코빅애씨드 · 항산화", order: 2 },
+      { id: "niacinamide", name: "나이아신아마이드", tag: "미백 · 피지 · 장벽", order: 3 },
+      { id: "aha", name: "AHA", tag: "글라이콜릭 · 수용성 각질", order: 1 },
+      { id: "bha", name: "BHA", tag: "살리실릭 · 지용성 모공", order: 1 },
+      { id: "azelaic", name: "아젤라익애씨드", tag: "트러블 · 붉은 자국", order: 3 },
+      { id: "arbutin", name: "알부틴", tag: "티로시나아제 억제", order: 3 },
+      { id: "copper", name: "구리 펩타이드", tag: "카퍼 트라이펩타이드-1", order: 3 },
+      { id: "panthenol", name: "판테놀 (B5)", tag: "보습 · 진정 버퍼", order: 5 },
+      { id: "ceramide", name: "세라마이드", tag: "라멜라 장벽 지질", order: 5 },
+      { id: "ha", name: "히알루론산", tag: "수분 결합 (휴멕턴트)", order: 2 },
+      { id: "cica", name: "시카 (마데카소사이드)", tag: "진정 · 손상 완화", order: 4 }
+    ];
+
+    // type: 'warn' (분리 필수), 'caution' (조건부 분리), 'synergy' (권장 조합)
+    const RULES = [
+      {
+        pair: ["retinol", "aha"],
+        type: "warn",
+        title: "레티놀 + AHA · 과자극 및 장벽 손상 주의",
+        reason: "수용성 각질 제거와 세포 턴오버 촉진이 겹치면서 홍반·따가움·각질 들뜸 확률이 급상승합니다.",
+        action: "아침/저녁이 아닌 요일 단위(A일/B일)로 분리하세요."
+      },
+      {
+        pair: ["retinol", "bha"],
+        type: "warn",
+        title: "레티놀 + BHA · 지용성 각질제 + 레티노이드 중복",
+        reason: "BHA가 피지층을 통과해 각질을 연화한 상태에서 레티놀까지 겹치면 체감 자극이 강해집니다.",
+        action: "요일을 나눠 사용하고, 보습 장벽제를 꼭 덧바르세요."
+      },
+      {
+        pair: ["aha", "bha"],
+        type: "caution",
+        title: "AHA + BHA · 이중 산성 각질 케어 주의",
+        reason: "표면(AHA)과 모공 속(BHA)을 동시에 깎아내므로 단독 고함량 제품을 겹쳐 쓰면 장벽이 얇아질 수 있습니다.",
+        action: "저함량 통합 토너 1개는 무난하지만, 고함량 세럼 2개는 격일로 분리하세요.",
+        escalateWhenSensitive: true
+      },
+      {
+        pair: ["retinol", "vitc"],
+        type: "caution",
+        title: "레티놀 + 순수 비타민C · pH·광안정성 분리 권장",
+        reason: "L-아스코빅애씨드는 저 pH(약 3.5 이하), 레티놀은 중성 부근이 안정적이며 동시 도포 시 자극이 누적됩니다.",
+        action: "아침: 비타민C(+SPF) / 저녁: 레티놀로 분리하면 효과가 극대화됩니다.",
+        escalateWhenSensitive: true
+      },
+      {
+        pair: ["vitc", "copper"],
+        type: "warn",
+        title: "순수 비타민C + 구리 펩타이드 · 산화·불안정화 우려",
+        reason: "구리 이온이 아스코빅애씨드의 산화를 촉진할 수 있고, 산성 환경에서 펩타이드 안정성이 떨어집니다.",
+        action: "같은 시간대에 겹치지 말고 A일/B일 아침 또는 아침/저녁으로 나누세요."
+      },
+      {
+        pair: ["aha", "copper"],
+        type: "warn",
+        title: "AHA + 구리 펩타이드 · 저 pH 안정성 저하",
+        reason: "강산성 환경에서 구리 펩타이드 구조가 불안정해져 기대 효능이 떨어질 수 있습니다.",
+        action: "아침(구리 펩타이드) / 저녁(AHA)으로 시간대를 분리하세요."
+      },
+      {
+        pair: ["bha", "copper"],
+        type: "warn",
+        title: "BHA + 구리 펩타이드 · 저 pH 안정성 저하",
+        reason: "산성 각질제와 동시 도포 시 펩타이드가 최적 pH를 벗어나 효능이 감소할 수 있습니다.",
+        action: "아침(구리 펩타이드) / 저녁(BHA)으로 분리하세요."
+      },
+      {
+        pair: ["vitc", "aha"],
+        type: "caution",
+        title: "순수 비타민C + AHA · 저 pH 자극 누적",
+        reason: "두 원료 모두 산성 환경에서 활성화되어 동시 사용 시 따가움과 붉어짐이 생기기 쉽습니다.",
+        action: "아침(비타민C+SPF) / 저녁(AHA) 분리를 권장합니다.",
+        escalateWhenSensitive: true
+      },
+      {
+        pair: ["vitc", "bha"],
+        type: "caution",
+        title: "순수 비타민C + BHA · 저 pH 자극 누적",
+        reason: "산성 성분 중복으로 민감성·건성 피부에는 열감과 당김을 유발할 수 있습니다.",
+        action: "아침(비타민C+SPF) / 저녁(BHA) 분리를 권장합니다.",
+        escalateWhenSensitive: true
+      },
+      {
+        pair: ["retinol", "azelaic"],
+        type: "caution",
+        title: "레티놀 + 아젤라익애씨드 · 초기 자극 관리",
+        reason: "기전상 병행은 가능하지만, 입문 단계에서는 따가움·가려움이 겹칠 수 있습니다.",
+        action: "아침에 아젤라익애씨드, 저녁에 레티놀로 분리하는 편이 안전합니다.",
+        escalateWhenSensitive: true
+      },
+      {
+        pair: ["vitc", "niacinamide"],
+        type: "synergy",
+        title: "비타민C + 나이아신아마이드 · 오해와 달리 시너지 조합",
+        reason: "과거 '같이 쓰면 홍조가 난다'는 속설은 고온·극단적 저 pH 조건의 이야기로, 일반 제형 레이어링은 항산화+멜라노좀 이동 억제로 시너지를 냅니다.",
+        action: "민감성만 순수 고함량 비타민C와 1~2분 간격을 두고 발라보세요."
+      },
+      {
+        pair: ["vitc", "arbutin"],
+        type: "synergy",
+        title: "비타민C + 알부틴 · 이중 톤업·미백 시너지",
+        reason: "티로시나아제 활성 억제(알부틴)와 항산화·멜라닌 환원(비타민C)이 서로 다른 경로를 동시에 공략합니다.",
+        action: "아침 사용 시 자외선차단제(SPF)를 반드시 함께 발라주세요."
+      },
+      {
+        pair: ["niacinamide", "arbutin"],
+        type: "synergy",
+        title: "나이아신아마이드 + 알부틴 · 저자극 미백 정석",
+        reason: "멜라닌 생성 억제와 각질세포 이동 차단이 겹치면서 자극도는 낮아 색소침착 관리에 효율적입니다.",
+        action: "아침/저녁 모두 무난하게 연속 도포할 수 있습니다."
+      },
+      {
+        pair: ["niacinamide", "azelaic"],
+        type: "synergy",
+        title: "나이아신아마이드 + 아젤라익애씨드 · 트러블·자국 케어",
+        reason: "피지 조절·항염과 붉은 자국/색소침착 완화가 겹쳐 지복합성 피부에서 반응이 좋습니다.",
+        action: "수분감 있는 나이아신아마이드 세럼 뒤에 아젤라익애씨드를 올리세요."
+      },
+      {
+        pair: ["retinol", "ceramide"],
+        type: "synergy",
+        title: "레티놀 + 세라마이드 · 레티노이드 버퍼링 조합",
+        reason: "세라마이드 등 라멜라 장벽 지질이 레티놀 적응기 수분 손실과 각질 박리를 완충해 줍니다.",
+        action: "자극이 크면 세라마이드 크림을 먼저 얇게 바른 뒤 레티놀을 올리세요."
+      },
+      {
+        pair: ["retinol", "panthenol"],
+        type: "synergy",
+        title: "레티놀 + 판테놀 · 진정·장벽 회복 완충",
+        reason: "판테놀(B5)이 피부 수분 유지와 장벽 진정을 도와 레티놀 지속성을 높입니다.",
+        action: "저녁 레티놀 전후에 겹쳐 발라주세요."
+      },
+      {
+        pair: ["retinol", "cica"],
+        type: "synergy",
+        title: "레티놀 + 시카 · 홍반·열감 진정 조합",
+        reason: "마데카소사이드 계열이 레티노이드 사용 시 동반되는 자극 반응을 누그러뜨리는 데 유리합니다.",
+        action: "레티놀 도포 후 마무리 보습 단계에 배치하세요."
+      },
+      {
+        pair: ["aha", "ceramide"],
+        type: "synergy",
+        title: "AHA + 세라마이드 · 각질 제거 후 장벽 보강",
+        reason: "산 성분으로 느슨해진 각질층의 수분 손실을 세라마이드가 막아줍니다.",
+        action: "AHA 흡수 뒤 세라마이드 크림으로 마무리하세요."
+      },
+      {
+        pair: ["bha", "panthenol"],
+        type: "synergy",
+        title: "BHA + 판테놀 · 피지 케어 후 속건조 차단",
+        reason: "BHA 사용 후 당기기 쉬운 피부에 판테놀이 수분과 진정감을 채워줍니다.",
+        action: "BHA 다음 단계에 얇게 레이어링하세요."
+      },
+      {
+        pair: ["ha", "ceramide"],
+        type: "synergy",
+        title: "히알루론산 + 세라마이드 · 끌어당기고 잠그는 보습 구조",
+        reason: "휴멕턴트(히알루론산)가 수분을 붙잡고, 장벽 지질(세라마이드)이 증발을 억제하는 기본 원리입니다.",
+        action: "세안 직후 촉촉할 때 히알루론산 → 세라마이드 크림 순으로 바르세요."
+      },
+      {
+        pair: ["ha", "panthenol"],
+        type: "synergy",
+        title: "히알루론산 + 판테놀 · 속수분 보강 시너지",
+        reason: "가벼운 수분층 형성과 장벽 진정이 동시에 작동해 사계절 부담이 적습니다.",
+        action: "토너·세럼 단계에서 연속 사용하세요."
+      }
+    ];
+
+    const state = {
+      selected: [],
+      sensitive: false
+    };
+
+    const chipGrid = document.getElementById("chipGrid");
+    const countText = document.getElementById("countText");
+    const resultPanel = document.getElementById("resultPanel");
+    const sensitiveToggle = document.getElementById("sensitiveToggle");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const ingMap = Object.fromEntries(INGREDIENTS.map((item) => [item.id, item]));
+
+    function initChips() {
+      chipGrid.innerHTML = INGREDIENTS.map((item) => `
+        <button type="button" class="chip" data-id="${item.id}">
+          <span class="chip-name">${item.name}</span>
+          <span class="chip-tag">${item.tag}</span>
+        </button>
+      `).join("");
+
+      chipGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const idx = state.selected.indexOf(id);
+
+        if (idx > -1) {
+          state.selected.splice(idx, 1);
+        } else {
+          if (state.selected.length >= 5) {
+            alert("한 번에 최대 5개까지 선택할 수 있습니다.");
+            return;
+          }
+          state.selected.push(id);
+        }
+        render();
+      });
+
+      sensitiveToggle.addEventListener("change", () => {
+        state.sensitive = sensitiveToggle.checked;
+        render();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        state.selected = [];
+        state.sensitive = false;
+        sensitiveToggle.checked = false;
+        render();
+      });
+    }
+
+    function findRule(idA, idB) {
+      return RULES.find(
+        (r) => (r.pair[0] === idA && r.pair[1] === idB) || (r.pair[0] === idB && r.pair[1] === idA)
+      );
+    }
+
+    function buildRoutine(ids) {
+      const has = (id) => ids.includes(id);
+      const sortNames = (arr) =>
+        arr.slice().sort((a, b) => ingMap[a].order - ingMap[b].order).map((id) => ingMap[id].name);
+
+      const support = ids.filter((id) => ["ha", "niacinamide", "arbutin", "cica", "panthenol", "ceramide"].includes(id));
+      const pmActives = ids.filter((id) => ["aha", "bha", "retinol"].includes(id));
+      const rows = [];
+
+      if (has("vitc") && has("copper")) {
+        rows.push({ slot: "AM · A일", text: sortNames(["vitc", ...support]).join(" → ") + " → SPF" });
+        rows.push({ slot: "AM · B일", text: sortNames(["copper", ...support]).join(" → ") + " → SPF" });
+      } else {
+        const amList = [...support];
+        if (has("vitc")) amList.push("vitc");
+        if (has("copper")) amList.push("copper");
+        if (has("azelaic")) amList.push("azelaic");
+        if (amList.length > 0) {
+          rows.push({ slot: "아침 (AM)", text: sortNames(amList).join(" → ") + " → SPF" });
+        }
+      }
+
+      if (has("vitc") && has("copper") && has("azelaic")) {
+        rows.push({ slot: "AM 참고", text: "아젤라익애씨드는 자극 없는 날 A/B일 중 단독으로 추가하세요." });
+      }
+
+      if (pmActives.length === 0) {
+        if (support.length > 0) {
+          rows.push({ slot: "저녁 (PM)", text: sortNames(support).join(" → ") });
+        }
+      } else if (pmActives.length === 1) {
+        rows.push({ slot: "저녁 (PM)", text: sortNames([...pmActives, ...support]).join(" → ") });
+      } else {
+        const dayLabels = ["A일", "B일", "C일"];
+        pmActives.forEach((active, i) => {
+          rows.push({
+            slot: `PM · ${dayLabels[i]}`,
+            text: sortNames([active, ...support]).join(" → ")
+          });
+        });
+      }
+
+      return rows;
+    }
+
+    function copyTextFallback(text, onDone) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => legacyCopy(text, onDone));
+      } else {
+        legacyCopy(text, onDone);
+      }
+    }
+
+    function legacyCopy(text, onDone) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      onDone();
+    }
+
+    function render() {
+      countText.textContent = `${state.selected.length} / 5 선택`;
+      document.querySelectorAll(".chip").forEach((btn) => {
+        btn.classList.toggle("selected", state.selected.includes(btn.dataset.id));
+      });
+
+      if (state.selected.length < 2) {
+        resultPanel.innerHTML = `<div class="empty">성분을 2개 이상 선택하면 궁합과 분리 순서가 바로 표시됩니다.</div>`;
+        return;
+      }
+
+      const matched = [];
+      for (let i = 0; i < state.selected.length; i++) {
+        for (let j = i + 1; j < state.selected.length; j++) {
+          const r = findRule(state.selected[i], state.selected[j]);
+          if (r) {
+            const effectiveType =
+              state.sensitive && r.type === "caution" && r.escalateWhenSensitive ? "warn" : r.type;
+            matched.push({ ...r, effectiveType });
+          }
+        }
+      }
+
+      const warnCount = matched.filter((m) => m.effectiveType === "warn").length;
+      const cautionCount = matched.filter((m) => m.effectiveType === "caution").length;
+
+      let vClass = "good";
+      let vLabel = "SAFE · SYNERGY";
+      let vTitle = "함께 써도 무난한 조합입니다.";
+      if (warnCount > 0) {
+        vClass = "warn";
+        vLabel = "SPLIT REQUIRED";
+        vTitle = `자극·안정성 충돌 ${warnCount}건 · 분리 사용 권장`;
+      } else if (cautionCount > 0) {
+        vClass = "caution";
+        vLabel = "CHECK TIMING";
+        vTitle = `시간대 분리 권장 조합 ${cautionCount}건`;
+      }
+
+      const priority = { warn: 0, caution: 1, synergy: 2 };
+      matched.sort((a, b) => priority[a.effectiveType] - priority[b.effectiveType]);
+
+      const rulesHtml = matched.length
+        ? matched.map((m) => `
+            <div class="rule-item ${m.effectiveType}">
+              <div class="rule-head">${m.title}</div>
+              <p class="rule-body">${m.reason}</p>
+              <div class="rule-action">→ ${m.action}</div>
+            </div>
+          `).join("")
+        : `<p class="rule-body" style="padding: 6px 0;">선택한 성분 간에 알려진 주요 충돌 데이터는 없습니다. 제형 점도가 묽은 것에서 되직한 순서로 레이어링하고, 민감하다면 1개씩 간격을 두고 도입하세요.</p>`;
+
+      const routineRows = buildRoutine(state.selected);
+      const routineHtml = routineRows.map((row) => `
+        <div class="routine-row">
+          <span class="slot-badge">${row.slot}</span>
+          <span>${row.text}</span>
+        </div>
+      `).join("");
+
+      resultPanel.innerHTML = `
+        <div class="verdict ${vClass}">
+          <div class="verdict-label">${vLabel}${state.sensitive ? " · 민감성 기준" : ""}</div>
+          <div class="verdict-title">${vTitle}</div>
+        </div>
+        ${rulesHtml}
+        <div class="routine-box">
+          <div class="routine-title">추천 배치 순서 (점도·pH 기준)</div>
+          ${routineHtml}
+        </div>
+        <button class="share-btn" id="copyBtn" type="button">결과 요약 복사하기</button>
+        <div class="toast" id="toastMsg"></div>
+      `;
+
+      document.getElementById("copyBtn").addEventListener("click", () => {
+        const picked = state.selected.map((id) => ingMap[id].name).join(", ");
+        const lines = [
+          `[성분 궁합 체크 결과]`,
+          `선택 성분: ${picked}${state.sensitive ? " (민감성 기준)" : ""}`,
+          `판정: ${vTitle}`,
+          ...routineRows.map((r) => `- ${r.slot}: ${r.text}`)
+        ];
+        copyTextFallback(lines.join("\n"), () => {
+          document.getElementById("toastMsg").textContent = "복사 완료. 카톡이나 인스타 스토리에 바로 붙여넣으세요.";
+        });
+      });
+    }
+
+    initChips();
+    render();
+  </script>
+</body>
+</html>
